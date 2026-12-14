@@ -27,6 +27,15 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 
+/* Prevent mobile auto-zoom on input focus by keeping controls >= 16px (modern-web-guidance: forms) */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+  }
+}
+
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
