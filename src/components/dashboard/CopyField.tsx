@@ -17,10 +17,10 @@ export function CopyField({ label, value }: { label: string; value: string }) {
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</p>
-      <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-        <code className="flex-1 truncate text-xs sm:text-sm font-mono text-slate-800">{value}</code>
+      <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+        <code className="min-w-0 flex-1 truncate text-xs sm:text-sm font-mono text-slate-800">{value}</code>
         <button
           type="button"
           onClick={handleCopy}

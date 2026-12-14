@@ -1,10 +1,11 @@
 'use client';
 
-import React, { Suspense, useActionState } from 'react';
+import React, { Suspense, useActionState, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ShieldCheck, UserPlus } from 'lucide-react';
+import { User, Mail, Lock, Gift, Eye, EyeOff, UserPlus, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { signUpAction, type ActionState } from '@/actions/auth';
+import { AuthShell } from '@/components/auth/AuthShell';
 
 const initialState: ActionState = {};
 
@@ -12,87 +13,141 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const refParam = searchParams.get('ref') ?? '';
   const [state, formAction, isPending] = useActionState(signUpAction, initialState);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="space-y-4">
-      <div>
-        <label htmlFor="fullName" className="block text-xs font-medium uppercase tracking-wider text-slate-300">
+      <div className="auth-field">
+        <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
           Full Name <span aria-hidden="true" className="text-rose-400">*</span>
         </label>
-        <input
-          id="fullName"
-          name="fullName"
-          type="text"
-          required
-          minLength={2}
-          autoComplete="name"
-          placeholder="Jane Doe"
-          className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-        />
+        <div className="relative mt-1.5">
+          <User
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          />
+          <input
+            id="fullName"
+            name="fullName"
+            type="text"
+            required
+            minLength={2}
+            autoComplete="name"
+            enterKeyHint="next"
+            placeholder="Jane Doe"
+            className="auth-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
+          />
+        </div>
+        <div className="auth-error-msg mt-1.5 hidden items-center gap-1.5 text-xs text-rose-400">
+          <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>Please enter your full name (at least 2 characters).</span>
+        </div>
       </div>
 
-      <div>
-        <label htmlFor="email" className="block text-xs font-medium uppercase tracking-wider text-slate-300">
+      <div className="auth-field">
+        <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
           Email Address <span aria-hidden="true" className="text-rose-400">*</span>
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder="you@example.com"
-          className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-        />
+        <div className="relative mt-1.5">
+          <Mail
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="username"
+            spellCheck={false}
+            enterKeyHint="next"
+            placeholder="you@example.com"
+            className="auth-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
+          />
+        </div>
+        <div className="auth-error-msg mt-1.5 hidden items-center gap-1.5 text-xs text-rose-400">
+          <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>Enter an email address in the format you@example.com.</span>
+        </div>
+      </div>
+
+      <div className="auth-field">
+        <div className="flex items-center justify-between">
+          <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Password <span aria-hidden="true" className="text-rose-400">*</span>
+          </label>
+          <span id="pw-help" className="text-[11px] text-slate-400">
+            Minimum 8 characters
+          </span>
+        </div>
+        <div className="relative mt-1.5">
+          <Lock
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          />
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            enterKeyHint="next"
+            aria-describedby="pw-help"
+            placeholder="Create a strong password"
+            className="auth-input w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2.5 pl-10 pr-11 text-sm text-white placeholder-slate-500 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-pressed={showPassword}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <div className="auth-error-msg mt-1.5 hidden items-center gap-1.5 text-xs text-rose-400">
+          <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>Password must be at least 8 characters long.</span>
+        </div>
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-xs font-medium uppercase tracking-wider text-slate-300">
-          Password <span aria-hidden="true" className="text-rose-400">*</span>
+        <label htmlFor="sponsorCode" className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+          Sponsor Referral Code <span className="font-normal normal-case text-slate-500">(Optional)</span>
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          aria-describedby="pw-help"
-          placeholder="Minimum 8 characters"
-          className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-        />
-        <span id="pw-help" className="mt-1 block text-xs text-slate-500">At least 8 characters.</span>
-      </div>
-
-      <div>
-        <label htmlFor="sponsorCode" className="block text-xs font-medium uppercase tracking-wider text-slate-300">
-          Sponsor Referral Code (Optional)
-        </label>
-        <input
-          id="sponsorCode"
-          name="sponsorCode"
-          type="text"
-          defaultValue={refParam}
-          autoCorrect="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          placeholder="e.g. A1B2C3D4"
-          className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm uppercase text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-        />
+        <div className="relative mt-1.5">
+          <Gift
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          />
+          <input
+            id="sponsorCode"
+            name="sponsorCode"
+            type="text"
+            defaultValue={refParam}
+            autoCorrect="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            enterKeyHint="done"
+            placeholder="e.g. A1B2C3D4"
+            className="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2.5 pl-10 pr-4 text-sm uppercase text-white placeholder-slate-500 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
+          />
+        </div>
       </div>
 
       <div aria-live="polite">
         {state.error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
-            {state.error}
+          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-300">
+            <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <span>{state.error}</span>
           </div>
         )}
         {state.success && (
-          <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
-            {state.success}
+          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-3 text-xs text-emerald-300">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <span>{state.success}</span>
           </div>
         )}
       </div>
@@ -100,46 +155,33 @@ function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:from-emerald-400 hover:to-teal-400 hover:shadow-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <UserPlus className="h-4 w-4" />
-        {isPending ? 'Creating account...' : 'Create Account'}
+        <span>{isPending ? 'Creating account...' : 'Create Account'}</span>
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </button>
+
+      <p className="text-center text-xs text-slate-400">
+        Already have an account?{' '}
+        <Link href="/login" className="font-semibold text-emerald-400 transition hover:text-emerald-300">
+          Sign in
+        </Link>
+      </p>
     </form>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Create Your Account</h1>
-          <p className="mt-1 text-sm text-slate-400">Centralized ledger-backed investment &amp; staking</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 shadow-2xl">
-          <Suspense fallback={<div className="text-sm text-slate-400">Loading registration form...</div>}>
-            <RegisterForm />
-          </Suspense>
-
-          <p className="mt-6 text-center text-xs text-slate-400">
-            Already registered?{' '}
-            <Link href="/login" className="font-medium text-emerald-400 hover:text-emerald-300">
-              Sign in
-            </Link>
-          </p>
-        </div>
-
-        <div className="flex justify-center gap-4 text-xs text-slate-500">
-          <Link href="/legal/terms" className="hover:text-slate-300">Terms</Link>
-          <Link href="/legal/privacy" className="hover:text-slate-300">Privacy</Link>
-          <Link href="/legal/risk-disclosure" className="hover:text-slate-300">Risk Disclosure</Link>
-        </div>
-      </div>
-    </div>
+    <AuthShell
+      mode="register"
+      title="Create your account"
+      subtitle="Join ApexYield Capital to start staking and earning daily yield."
+    >
+      <Suspense fallback={<div className="py-8 text-center text-sm text-slate-400">Loading registration form...</div>}>
+        <RegisterForm />
+      </Suspense>
+    </AuthShell>
   );
 }

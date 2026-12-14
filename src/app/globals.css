@@ -8,14 +8,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-poppins);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
 }
 
 .tabular-nums {
@@ -32,4 +32,57 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background-color: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(2px);
+}
+
+/* Auth form validation after user interaction (modern-web-guidance: validate-input-after-interaction) */
+.auth-input:user-invalid {
+  border-color: rgb(244 63 94 / 0.75);
+  background-color: rgb(244 63 94 / 0.06);
+}
+
+.auth-input:user-invalid + .auth-error-msg,
+.auth-field:has(.auth-input:user-invalid) .auth-error-msg {
+  display: flex;
+}
+
+.auth-input:user-valid {
+  border-color: rgb(16 185 129 / 0.65);
+}
+
+.auth-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes restricted-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes restricted-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-5px) rotate(-3deg);
+  }
+  40%, 80% {
+    transform: translateX(5px) rotate(3deg);
+  }
+}
+
+.animate-restricted-enter {
+  animation: restricted-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-restricted-shake {
+  animation: restricted-shake 0.55s ease-in-out 0.12s both;
 }

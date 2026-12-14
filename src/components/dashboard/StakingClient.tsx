@@ -153,7 +153,7 @@ export function StakingClient({
               </p>
             </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-2 gap-4 text-sm">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
               <div>
                 <p className="text-xs text-slate-500">Configured Price / {coinSymbol}</p>
                 <p className="mt-0.5 font-semibold tabular-nums">{formatPrice(coinPrice)}</p>

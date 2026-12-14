@@ -129,39 +129,59 @@ export function TransactionsClient({ items }: { items: UnifiedTransaction[] }) {
         </div>
       </search>
 
-      {/* Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+      {/* Table / Mobile Cards */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
         {displayed.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
             No transactions match your current filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
-                  <th className="py-2.5 pr-4">Date</th>
-                  <th className="py-2.5 pr-4">Type</th>
-                  <th className="py-2.5 pr-4">Description</th>
-                  <th className="py-2.5 pr-4">Amount</th>
-                  <th className="py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {displayed.map((tx) => (
-                  <tr key={`${tx.category}-${tx.id}`}>
-                    <td className="py-3 pr-4 text-xs text-slate-500 whitespace-nowrap">{formatDate(tx.created_at)}</td>
-                    <td className="py-3 pr-4 font-medium text-slate-900">{tx.title}</td>
-                    <td className="py-3 pr-4 text-xs text-slate-600">{tx.details}</td>
-                    <td className="py-3 pr-4 tabular-nums font-semibold">{formatUsd(tx.amount)}</td>
-                    <td className="py-3">
-                      <Badge tone={statusTone(tx.status)}>{tx.status}</Badge>
-                    </td>
+          <>
+            {/* Mobile cards */}
+            <div className="divide-y divide-slate-100 sm:hidden">
+              {displayed.map((tx) => (
+                <div key={`m-${tx.category}-${tx.id}`} className="flex items-start justify-between gap-3 py-3.5">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-sm font-semibold text-slate-900 truncate">{tx.title}</p>
+                    <p className="text-xs text-slate-500 line-clamp-2">{tx.details}</p>
+                    <p className="text-[11px] text-slate-400">{formatDate(tx.created_at)}</p>
+                  </div>
+                  <div className="shrink-0 text-right space-y-1">
+                    <p className="text-sm font-bold tabular-nums text-slate-900">{formatUsd(tx.amount)}</p>
+                    <Badge tone={statusTone(tx.status)}>{tx.status}</Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                    <th className="py-2.5 pr-4 whitespace-nowrap">Date</th>
+                    <th className="py-2.5 pr-4 whitespace-nowrap">Type</th>
+                    <th className="py-2.5 pr-4 whitespace-nowrap">Description</th>
+                    <th className="py-2.5 pr-4 whitespace-nowrap">Amount</th>
+                    <th className="py-2.5 whitespace-nowrap">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {displayed.map((tx) => (
+                    <tr key={`${tx.category}-${tx.id}`} className="transition hover:bg-slate-50/80">
+                      <td className="py-3 pr-4 text-xs text-slate-500 whitespace-nowrap">{formatDate(tx.created_at)}</td>
+                      <td className="py-3 pr-4 font-medium text-slate-900 whitespace-nowrap">{tx.title}</td>
+                      <td className="py-3 pr-4 text-xs text-slate-600">{tx.details}</td>
+                      <td className="py-3 pr-4 tabular-nums font-semibold whitespace-nowrap">{formatUsd(tx.amount)}</td>
+                      <td className="py-3 whitespace-nowrap">
+                        <Badge tone={statusTone(tx.status)}>{tx.status}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {filtered.length > visibleCount && (

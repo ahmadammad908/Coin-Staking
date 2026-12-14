@@ -149,7 +149,7 @@ export function WithdrawClient({
               </p>
             </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-2 gap-4 text-xs">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
               <div>
                 <span className="text-slate-500">Fee ({feePct}%)</span>
                 <p className="mt-0.5 font-semibold tabular-nums">{formatUsd(estFee)}</p>

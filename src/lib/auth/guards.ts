@@ -66,7 +66,7 @@ export async function getSessionUserAndProfile(): Promise<{ userId: string; prof
 export async function requireUser(): Promise<{ userId: string; profile: AuthProfile }> {
   const session = await getSessionUserAndProfile();
   if (!session) {
-    redirect('/login?error=profile_unavailable');
+    redirect('/login');
   }
   if (session.profile.status === 'SUSPENDED') {
     redirect('/login?suspended=1');

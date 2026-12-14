@@ -1,13 +1,34 @@
 'use client';
 
-import React, { useActionState } from 'react';
+import React, { useActionState, useEffect, useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { resetPasswordAction, type ActionState } from '@/actions/auth';
+import { createClient } from '@/lib/supabase/client';
 
 const initialState: ActionState = {};
 
 export default function ResetPasswordPage() {
   const [state, formAction, isPending] = useActionState(resetPasswordAction, initialState);
+  const [hashReady, setHashReady] = useState(false);
+
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash) {
+      setHashReady(true);
+      return;
+    }
+    const params = new URLSearchParams(hash);
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (accessToken && refreshToken) {
+      const supabase = createClient();
+      supabase.auth
+        .setSession({ access_token: accessToken, refresh_token: refreshToken })
+        .finally(() => setHashReady(true));
+    } else {
+      setHashReady(true);
+    }
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
@@ -39,7 +60,7 @@ export default function ResetPasswordPage() {
 
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || !hashReady}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
           >
             <KeyRound className="h-4 w-4" />
