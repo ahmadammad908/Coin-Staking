@@ -18,13 +18,19 @@ export interface AuthProfile {
   created_at: string;
 }
 
-export async function getSessionUserAndProfile(): Promise<{ userId: string; profile: AuthProfile } | null> {
+export async function getSessionUserAndProfile(): Promise<{
+  userId: string;
+  profile: AuthProfile;
+  isReturningUser: boolean;
+} | null> {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error || !user) {
     return null;
   }
+
+  const isReturningUser = Boolean(user.user_metadata?.has_logged_out);
 
   const admin = createAdminClient();
   const { data: existingProfile } = await admin
@@ -34,7 +40,7 @@ export async function getSessionUserAndProfile(): Promise<{ userId: string; prof
     .maybeSingle();
 
   if (existingProfile) {
-    return { userId: user.id, profile: existingProfile as AuthProfile };
+    return { userId: user.id, profile: existingProfile as AuthProfile, isReturningUser };
   }
 
   // Auto-provision profile if user existed in auth.users before DB trigger was installed
@@ -60,10 +66,14 @@ export async function getSessionUserAndProfile(): Promise<{ userId: string; prof
     return null;
   }
 
-  return { userId: user.id, profile: createdProfile as AuthProfile };
+  return { userId: user.id, profile: createdProfile as AuthProfile, isReturningUser };
 }
 
-export async function requireUser(): Promise<{ userId: string; profile: AuthProfile }> {
+export async function requireUser(): Promise<{
+  userId: string;
+  profile: AuthProfile;
+  isReturningUser: boolean;
+}> {
   const session = await getSessionUserAndProfile();
   if (!session) {
     redirect('/login');

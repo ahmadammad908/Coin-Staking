@@ -3,7 +3,7 @@
 import React, { Suspense, useActionState, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { User, Mail, Lock, Gift, Eye, EyeOff, UserPlus, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Lock, Gift, Eye, EyeOff, UserPlus, ArrowRight, AlertCircle, CheckCircle2, MailCheck, Inbox, ShieldCheck } from 'lucide-react';
 import { signUpAction, type ActionState } from '@/actions/auth';
 import { AuthShell } from '@/components/auth/AuthShell';
 
@@ -14,6 +14,65 @@ function RegisterForm() {
   const refParam = searchParams.get('ref') ?? '';
   const [state, formAction, isPending] = useActionState(signUpAction, initialState);
   const [showPassword, setShowPassword] = useState(false);
+
+  if (state.success) {
+    return (
+      <div className="space-y-6 py-2 text-center" aria-live="polite">
+        <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 animate-ping rounded-full bg-emerald-500/20"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-2 rounded-full border border-emerald-400/30 bg-emerald-500/10"
+          />
+          <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/30">
+            <MailCheck className="h-7 w-7" />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            <span>Account Created</span>
+          </div>
+          <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+            Please check your email
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-300">
+            We&apos;ve sent a confirmation link to{' '}
+            {state.email ? (
+              <span className="font-semibold text-emerald-300 break-all">{state.email}</span>
+            ) : (
+              'your email address'
+            )}
+            . Please confirm your email to activate your account and sign in.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-slate-950/75 p-4 text-left space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Next Steps
+          </p>
+          <ul className="space-y-2.5 text-xs text-slate-300">
+            <li className="flex items-start gap-2.5">
+              <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>Open your email inbox and look for the verification message from <strong>Supabase Auth</strong>.</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>Click the <strong>Confirm your email</strong> link inside to verify your account.</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <span>Don&apos;t see it? Check your <strong>Spam</strong> or <strong>Promotions</strong> folder.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form action={formAction} className="space-y-4">

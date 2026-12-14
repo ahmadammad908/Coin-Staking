@@ -14,7 +14,7 @@ import { formatCoin, formatDate, formatPrice, formatUsd } from '@/lib/format';
 import { Badge, statusTone } from '@/components/ui/Badge';
 
 export default async function DashboardHomePage() {
-  const { userId, profile } = await requireUser();
+  const { userId, profile, isReturningUser } = await requireUser();
   const data = await getUserDashboardData(userId);
   const symbol = data.settings?.coin_symbol ?? 'AXC';
 
@@ -66,7 +66,7 @@ export default async function DashboardHomePage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Welcome back, {profile.full_name}
+              {isReturningUser ? 'Welcome back' : 'Welcome'}, {profile.full_name}
             </h1>
             <p className="text-sm text-slate-300">
               Estimated Total Portfolio:{' '}

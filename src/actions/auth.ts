@@ -11,6 +11,7 @@ import { checkRateLimit } from '@/lib/rate-limit';
 export interface ActionState {
   error?: string;
   success?: string;
+  email?: string;
 }
 
 export async function signUpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -78,6 +79,7 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
 
   return {
     success: 'Account created! Please check your email to verify your address before signing in.',
+    email,
   };
 }
 
@@ -135,6 +137,20 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 
 export async function logoutAction() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    try {
+      const admin = createAdminClient();
+      await admin.auth.admin.updateUserById(user.id, {
+        user_metadata: {
+          ...user.user_metadata,
+          has_logged_out: true,
+        },
+      });
+    } catch {
+      // Non-blocking so sign-out always completes
+    }
+  }
   await supabase.auth.signOut();
   revalidatePath('/', 'layout');
   redirect('/login');
